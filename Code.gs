@@ -5,7 +5,7 @@
  * Store only salted SHA-256 hashes, never plaintext passwords.
  */
 const CONFIG = {
-  SPREADSHEET_ID: "PASTE_SPREADSHEET_ID_HERE",
+  SPREADSHEET_ID: "1-wZT9v7C7HgN6Eqq5m8k0zi0sQ37oT0GAZ8H74k5dwU",
   SHEET_NAME: "Users",
   MAX_ATTEMPTS: 5,
   LOCK_MINUTES: 10,
