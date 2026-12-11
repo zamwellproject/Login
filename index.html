@@ -128,7 +128,7 @@ function clearVisualState(){document.body.classList.remove("is-verifying","is-er
 function message(text,type="info"){statusBox.textContent=text;statusBox.dataset.type=type}
 function visualState(state){clearVisualState();if(state)document.body.classList.add("is-"+state)}
 $("toggle-password").addEventListener("click",()=>{const show=pass.type==="password";pass.type=show?"text":"password";$("toggle-password").setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");message(show?"Password sedang ditampilkan.":"Password disembunyikan.","info");pass.focus()});
-[user,pass].forEach(el=>el.addEventListener("input",()=>{el.removeAttribute("aria-invalid");if(statusBox.dataset.type==="error")message("")}));
+[user,pass].forEach(el=>el.addEventListener("input",()=>{el.removeAttribute("aria-invalid");if(statusBox.dataset.type==="error"){clearVisualState();message("")}}));
 form.addEventListener("submit",async e=>{e.preventDefault();message("");const username=user.value.trim(),password=pass.value;if(!username||!password){if(!username)user.setAttribute("aria-invalid","true");if(!password)pass.setAttribute("aria-invalid","true");visualState("error");message("Lengkapi username dan password terlebih dahulu.","error");(!username?user:pass).focus();return}
 if(CONFIG.API_URL.includes("PASTE_YOUR")){message("Backend belum dikonfigurasi. Ikuti panduan pada README untuk menghubungkan Google Spreadsheet.","error");return}
 visualState("verifying");submit.disabled=true;submit.innerHTML='<span class="spinner" aria-hidden="true"></span><span>Memverifikasi akun…</span>';message("Menghubungkan ke server autentikasi…","info");
