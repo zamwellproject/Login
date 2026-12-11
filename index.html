@@ -149,7 +149,8 @@ body.intro-done .entry-sequence{display:none}
 <script type="module">
 const CONFIG={API_URL:"PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE",DESTINATION:"https://zamwellproject.github.io/Diniyah"};
 const $=id=>document.getElementById(id),form=$("login-form"),statusBox=$("status"),submit=$("submit"),submitLabel=$("submit-label"),user=$("username"),pass=$("password");
-$("year").textContent=new Date().getFullYear();\nconst introTimer=setTimeout(()=>{document.body.classList.add("intro-done");$("entry-sequence")?.remove()},1900);
+$("year").textContent=new Date().getFullYear();
+const introTimer=setTimeout(()=>{document.body.classList.add("intro-done");$("entry-sequence")?.remove()},1900);
 const saved=localStorage.getItem("zamwell_username");if(saved){user.value=saved;$("remember").checked=true}
 function clearVisualState(){document.body.classList.remove("is-verifying","is-error","is-success")}
 function message(text,type="info"){statusBox.textContent=text;statusBox.dataset.type=type}
