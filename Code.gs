@@ -124,6 +124,55 @@ function addUserFromPrompt() {
   ui.alert("Akun berhasil dibuat. Password tidak disimpan dalam bentuk teks.");
 }
 
+/**
+ * iPad-friendly account creation:
+ * 1) Run prepareUserEntry() once.
+ * 2) Enter username in NewUser!A2 and password in NewUser!B2.
+ * 3) Run addUserFromSheet(). The input cells are cleared after processing.
+ */
+function prepareUserEntry() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  let sheet = ss.getSheetByName("NewUser");
+  if (!sheet) sheet = ss.insertSheet("NewUser");
+  sheet.getRange("A1:B1").setValues([["username", "password (sementara)"]]);
+  sheet.getRange("A1:B1").setFontWeight("bold");
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidths(1, 2, 220);
+  sheet.getRange("A2:B2").clearContent();
+}
+
+function addUserFromSheet() {
+  const ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  const input = ss.getSheetByName("NewUser");
+  const usersSheet = ss.getSheetByName(CONFIG.SHEET_NAME);
+  if (!input || !usersSheet) throw new Error("Jalankan setupSheet() dan prepareUserEntry() terlebih dahulu.");
+
+  const values = input.getRange("A2:B2").getDisplayValues()[0];
+  const username = String(values[0] || "").trim().toLowerCase();
+  const password = String(values[1] || "");
+  if (!/^[a-z0-9._-]{3,80}$/.test(username)) {
+    input.getRange("B2").clearContent();
+    throw new Error("Username harus 3-80 karakter: a-z, 0-9, titik, garis bawah, atau minus.");
+  }
+  if (password.length < 10 || password.length > 256) {
+    input.getRange("B2").clearContent();
+    throw new Error("Password harus 10-256 karakter. Isi ulang pada NewUser!B2.");
+  }
+
+  try {
+    const users = usersSheet.getLastRow() > 1
+      ? usersSheet.getRange(2, 1, usersSheet.getLastRow() - 1, 1).getDisplayValues().flat()
+      : [];
+    if (users.some(function(u) { return String(u).trim().toLowerCase() === username; })) {
+      throw new Error("Username sudah digunakan.");
+    }
+    const salt = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "");
+    usersSheet.appendRow([username, salt, digest_(salt + password), true]);
+  } finally {
+    input.getRange("A2:B2").clearContent();
+  }
+}
+
 /** Optional admin helper: mark the username in the selected row as inactive. */
 function deactivateSelectedUser() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
