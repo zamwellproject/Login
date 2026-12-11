@@ -69,9 +69,36 @@ body.is-success .ritual-state{opacity:0;visibility:hidden}
 @media(max-width:850px){.sigil{top:45%;width:min(64%,260px)}.ritual-state{top:45%}}
 @media(prefers-reduced-motion:reduce){.sigil .outer,.sigil .inner,.sigil .pulse,.mini-ring{animation:none!important}}
 
+
+/* First-entry sequence: restrained portal aperture */
+body:not(.intro-done) .shell{opacity:0;transform:translateY(10px);filter:blur(5px)}
+.shell{transition:opacity .85s ease,transform .85s cubic-bezier(.2,.75,.2,1),filter .85s ease}
+.entry-sequence{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,rgba(18,39,69,.98),rgba(6,11,21,.99) 62%);pointer-events:none;animation:entry-background 1.8s ease forwards}
+.entry-aperture{position:relative;width:min(64vw,420px);aspect-ratio:1;perspective:900px;transform-style:preserve-3d;animation:aperture-arrive 1.35s cubic-bezier(.16,.82,.2,1) both}
+.entry-aperture:before{content:"";position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle,rgba(118,204,255,.24),rgba(76,135,230,.08) 44%,transparent 70%);filter:blur(18px);animation:aperture-core 1.5s ease-out both}
+.entry-ring{position:absolute;inset:5%;border:1px solid rgba(147,219,255,.7);border-radius:50%;box-shadow:0 0 16px rgba(98,183,255,.24),inset 0 0 18px rgba(98,183,255,.12);transform-style:preserve-3d}
+.entry-ring:nth-child(1){transform:rotateX(68deg) rotateZ(-18deg);border-style:solid;animation:entry-spin-a 1.8s cubic-bezier(.3,.1,.2,1) both}
+.entry-ring:nth-child(2){inset:12%;border-color:rgba(190,232,255,.72);transform:rotateY(66deg) rotateZ(24deg);border-style:dashed;animation:entry-spin-b 1.8s cubic-bezier(.3,.1,.2,1) both}
+.entry-ring:nth-child(3){inset:20%;border-width:2px;border-color:rgba(104,176,255,.75);transform:rotateX(55deg) rotateY(-32deg);animation:entry-spin-c 1.8s cubic-bezier(.3,.1,.2,1) both}
+.entry-ring:nth-child(4){inset:28%;border-style:dotted;border-color:rgba(220,244,255,.8);transform:rotateX(70deg);animation:entry-spin-d 1.8s cubic-bezier(.3,.1,.2,1) both}
+.entry-core{position:absolute;inset:47%;border-radius:50%;background:#d9f5ff;box-shadow:0 0 12px 5px rgba(142,217,255,.8),0 0 55px 24px rgba(75,153,255,.34);animation:entry-core-pulse 1.3s ease-out both}
+.entry-label{position:absolute;top:calc(50% + min(25vw,185px));left:50%;transform:translateX(-50%);font:600 9px Manrope,sans-serif;letter-spacing:.34em;color:rgba(196,229,255,.72);white-space:nowrap;animation:entry-label 1.3s ease both}
+@keyframes aperture-arrive{0%{transform:scale(.28) rotateX(20deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotateX(0);opacity:1}}
+@keyframes entry-spin-a{0%{transform:rotateX(68deg) rotateZ(-150deg);opacity:0}100%{transform:rotateX(68deg) rotateZ(342deg);opacity:1}}
+@keyframes entry-spin-b{0%{transform:rotateY(66deg) rotateZ(180deg);opacity:0}100%{transform:rotateY(66deg) rotateZ(-180deg);opacity:1}}
+@keyframes entry-spin-c{0%{transform:rotateX(55deg) rotateY(-32deg) rotateZ(-220deg);opacity:0}100%{transform:rotateX(55deg) rotateY(-32deg) rotateZ(140deg);opacity:1}}
+@keyframes entry-spin-d{0%{transform:rotateX(70deg) rotateZ(240deg);opacity:0}100%{transform:rotateX(70deg) rotateZ(-120deg);opacity:1}}
+@keyframes entry-core-pulse{0%{transform:scale(.1);opacity:0}55%{transform:scale(1.8);opacity:1}100%{transform:scale(.8);opacity:.8}}
+@keyframes entry-core{to{opacity:0}}
+@keyframes entry-label{0%,30%{opacity:0;letter-spacing:.6em}100%{opacity:1;letter-spacing:.34em}}
+@keyframes entry-background{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}}
+body.intro-done .entry-sequence{display:none}
+@media(prefers-reduced-motion:reduce){body:not(.intro-done) .shell{opacity:1;transform:none;filter:none}.entry-sequence{display:none!important}}
+
 </style>
 </head>
 <body>
+<div class="entry-sequence" id="entry-sequence" aria-hidden="true"><div class="entry-aperture"><i class="entry-ring"></i><i class="entry-ring"></i><i class="entry-ring"></i><i class="entry-ring"></i><i class="entry-core"></i></div><div class="entry-label">ZAMWELL · ACCESS</div></div>
 <div class="shell">
 <header class="topbar">
   <div class="brand"><span class="brandmark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17.5 12 3l8 14.5h-5L12 11l-3 6.5H4Z" stroke="#9cddff" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 21h8" stroke="#9cddff" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>ZAMWELL</span></div>
@@ -122,7 +149,7 @@ body.is-success .ritual-state{opacity:0;visibility:hidden}
 <script type="module">
 const CONFIG={API_URL:"PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE",DESTINATION:"https://zamwellproject.github.io/Diniyah"};
 const $=id=>document.getElementById(id),form=$("login-form"),statusBox=$("status"),submit=$("submit"),submitLabel=$("submit-label"),user=$("username"),pass=$("password");
-$("year").textContent=new Date().getFullYear();
+$("year").textContent=new Date().getFullYear();\nconst introTimer=setTimeout(()=>{document.body.classList.add("intro-done");$("entry-sequence")?.remove()},1900);
 const saved=localStorage.getItem("zamwell_username");if(saved){user.value=saved;$("remember").checked=true}
 function clearVisualState(){document.body.classList.remove("is-verifying","is-error","is-success")}
 function message(text,type="info"){statusBox.textContent=text;statusBox.dataset.type=type}
@@ -134,7 +161,23 @@ if(CONFIG.API_URL.includes("PASTE_YOUR")){visualState("error");message("Backend 
 visualState("verifying");submit.disabled=true;submit.innerHTML='<span class="spinner" aria-hidden="true"></span><span>Memverifikasi akun…</span>';message("Menghubungkan ke server autentikasi…","info");
 try{const response=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"login",username,password}),redirect:"follow"});if(!response.ok)throw new Error("Server tidak dapat dihubungi. Coba kembali.");const result=await response.json();if(!result.success){visualState("error");throw new Error(result.message||"Username atau password tidak sesuai.")}if($("remember").checked)localStorage.setItem("zamwell_username",username);else localStorage.removeItem("zamwell_username");if(result.token)sessionStorage.setItem("zamwell_session",result.token);visualState("success");message("Autentikasi berhasil. Menyiapkan ruang belajar…","success");submit.innerHTML="Akses diterima ✓";setTimeout(()=>location.assign(CONFIG.DESTINATION),950)}catch(err){if(!document.body.classList.contains("is-error"))visualState("error");message(err.message==="Failed to fetch"?"Koneksi gagal. Periksa internet atau konfigurasi deployment API.":err.message,"error");submit.disabled=false;submit.innerHTML='<span id="submit-label">Coba lagi</span><span aria-hidden="true">↗</span>'}
 });
-try{const THREE=await import("three");const canvas=$("scene"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth||500,canvas.clientHeight||500,false);renderer.outputColorSpace=THREE.SRGBColorSpace;const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,7.5);const group=new THREE.Group();scene.add(group);const geometry=new THREE.IcosahedronGeometry(1.45,5);const material=new THREE.MeshPhysicalMaterial({color:0x7bb8e8,metalness:.82,roughness:.24,clearcoat:1,clearcoatRoughness:.18,wireframe:false});const core=new THREE.Mesh(geometry,material);group.add(core);const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.49,2),new THREE.MeshBasicMaterial({color:0x8bdcff,wireframe:true,transparent:true,opacity:.13}));group.add(wire);const ringMat=new THREE.MeshBasicMaterial({color:0x72c6f3,transparent:true,opacity:.32});for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05+i*.16,.006,8,180),ringMat);ring.rotation.set(.7+i*.6,.4+i*.5,.3);group.add(ring)}scene.add(new THREE.HemisphereLight(0xb8dcff,0x101a32,2));const key=new THREE.DirectionalLight(0x9bdcff,3);key.position.set(3,4,5);scene.add(key);const fill=new THREE.PointLight(0x4b75ff,18,12);fill.position.set(-3,-1,3);scene.add(fill);const stars=new THREE.BufferGeometry(),positions=[];for(let i=0;i<260;i++)positions.push((Math.random()-.5)*10,(Math.random()-.5)*7,(Math.random()-.5)*5);stars.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x9bcfff,size:.012,transparent:true,opacity:.55})));let targetX=0,targetY=0;const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);window.addEventListener("pointermove",e=>{if(reduced)return;targetY=(e.clientX/innerWidth-.5)*.28;targetX=(e.clientY/innerHeight-.5)*.2},{passive:true});let frame=0;renderer.setAnimationLoop(()=>{if(!reduced){frame+=.003;group.rotation.y+=(targetY+Math.sin(frame)*.08-group.rotation.y)*.025;group.rotation.x+=(targetX+Math.cos(frame*.7)*.045-group.rotation.x)*.025;core.rotation.y+=.0014;wire.rotation.y-=.0007}else group.rotation.y=.25;renderer.render(scene,camera)});window.addEventListener("pagehide",()=>{renderer.dispose();geometry.dispose();material.dispose()})}catch(error){console.warn("3D scene unavailable; login remains usable.",error);$("scene").style.display="none"}
+try{const THREE=await import("three");const canvas=$("scene"),reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(canvas.clientWidth||500,canvas.clientHeight||500,false);renderer.outputColorSpace=THREE.SRGBColorSpace;const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,7.5);const group=new THREE.Group();scene.add(group);const geometry=new THREE.IcosahedronGeometry(1.45,5);const material=new THREE.MeshPhysicalMaterial({color:0x7bb8e8,metalness:.82,roughness:.24,clearcoat:1,clearcoatRoughness:.18,wireframe:false});const core=new THREE.Mesh(geometry,material);group.add(core);const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.49,2),new THREE.MeshBasicMaterial({color:0x8bdcff,wireframe:true,transparent:true,opacity:.13}));group.add(wire);const ringGroup=new THREE.Group();group.add(ringGroup);
+const ringMaterials=[
+new THREE.MeshStandardMaterial({color:0x9bdfff,emissive:0x276dba,emissiveIntensity:1.25,metalness:.78,roughness:.2}),
+new THREE.MeshStandardMaterial({color:0x65b8f4,emissive:0x174d9a,emissiveIntensity:1.6,metalness:.7,roughness:.24}),
+new THREE.MeshStandardMaterial({color:0xc4eaff,emissive:0x3d85c5,emissiveIntensity:.9,metalness:.86,roughness:.16})
+];
+const ringSpecs=[
+{radius:2.02,tube:.024,arc:Math.PI*2,rot:[.82,.18,.12]},
+{radius:2.2,tube:.012,arc:Math.PI*1.62,rot:[1.16,.82,-.35]},
+{radius:2.38,tube:.009,arc:Math.PI*1.18,rot:[.22,1.24,.72]},
+{radius:1.82,tube:.008,arc:Math.PI*1.48,rot:[1.48,-.42,.2]}
+];
+ringSpecs.forEach((spec,i)=>{const mesh=new THREE.Mesh(new THREE.TorusGeometry(spec.radius,spec.tube,12,220,spec.arc),ringMaterials[i%3]);mesh.rotation.set(...spec.rot);ringGroup.add(mesh)});
+const ringBeads=new THREE.Group();ringGroup.add(ringBeads);
+for(let i=0;i<9;i++){const bead=new THREE.Mesh(new THREE.SphereGeometry(i%3===0?.035:.018,12,10),new THREE.MeshBasicMaterial({color:i%3===0?0xd9f5ff:0x78cfff}));const a=i/9*Math.PI*2;bead.position.set(Math.cos(a)*2.02,Math.sin(a)*2.02,0);ringBeads.add(bead)}
+const ringGlow=new THREE.PointLight(0x69bdff,3.8,5);ringGlow.position.set(0,0,1.4);ringGroup.add(ringGlow);
+ringGroup.scale.setScalar(.02);scene.add(new THREE.HemisphereLight(0xb8dcff,0x101a32,2));const key=new THREE.DirectionalLight(0x9bdcff,3);key.position.set(3,4,5);scene.add(key);const fill=new THREE.PointLight(0x4b75ff,18,12);fill.position.set(-3,-1,3);scene.add(fill);const stars=new THREE.BufferGeometry(),positions=[];for(let i=0;i<260;i++)positions.push((Math.random()-.5)*10,(Math.random()-.5)*7,(Math.random()-.5)*5);stars.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x9bcfff,size:.012,transparent:true,opacity:.55})));let targetX=0,targetY=0;const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);window.addEventListener("pointermove",e=>{if(reduced)return;targetY=(e.clientX/innerWidth-.5)*.28;targetX=(e.clientY/innerHeight-.5)*.2},{passive:true});let frame=0,entryStart=performance.now();renderer.setAnimationLoop(()=>{const elapsed=(performance.now()-entryStart)/1000;const entryProgress=Math.min(1,elapsed/1.65);const eased=1-Math.pow(1-entryProgress,3);ringGroup.scale.setScalar(reduced?1:.02+eased*.98);if(!reduced){frame+=.003;group.rotation.y+=(targetY+Math.sin(frame)*.08-group.rotation.y)*.025;group.rotation.x+=(targetX+Math.cos(frame*.7)*.045-group.rotation.x)*.025;core.rotation.y+=.0014;wire.rotation.y-=.0007;ringGroup.rotation.y+=.006*(1-entryProgress)+.0012;ringGroup.rotation.z+=.0035*(1-entryProgress)+.0007;ringBeads.rotation.z-=.0025;ringGlow.intensity=3.8+Math.sin(frame*2.4)*.8}else{group.rotation.y=.25;ringGroup.scale.setScalar(1)}renderer.render(scene,camera)});window.addEventListener("pagehide",()=>{renderer.dispose();geometry.dispose();material.dispose();ringMaterials.forEach(m=>m.dispose())})}catch(error){console.warn("3D scene unavailable; login remains usable.",error);$("scene").style.display="none"}
 </script>
 </body>
 </html>
